@@ -13,6 +13,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -26,6 +27,8 @@ class Track;
 }
 
 namespace veyra::xbox {
+namespace rx { class ReceiverTrack; }
+class VideoReceivingSession;
 
 class Signaling {
 public:
@@ -43,6 +46,7 @@ struct WebRtcCallbacks {
     std::function<void(uint32_t width, uint32_t height)> serverVideoSize;
     // The console ended the stream (serverInitiatedDisconnect) or the connection dropped.
     std::function<void(const std::string& reason)> ended;
+    std::function<void()> videoDiscontinuity;
 };
 
 struct WebRtcStats {
@@ -101,6 +105,9 @@ private:
     uint32_t lastFeedbackRtp_=0;
     std::shared_ptr<rtc::PeerConnection> pc_;
     std::shared_ptr<rtc::Track> audio_, video_;
+    std::shared_ptr<rx::ReceiverTrack> receiverTrack_;
+    std::shared_ptr<VideoReceivingSession> videoReceiver_;
+    std::optional<std::chrono::steady_clock::time_point> lastKeyframeRequest_;
     std::shared_ptr<rtc::DataChannel> chat_, control_, input_, message_;
     std::mutex mutex_;
     std::condition_variable changed_;

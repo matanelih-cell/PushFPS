@@ -134,6 +134,7 @@ struct XboxSessionSource::Impl {
     std::mutex queueMutex;
     std::condition_variable queueCv;
     std::deque<Unit> queue;
+    bool videoDiscontinuityPending = false; // guarded by queueMutex
     bool stopDecode = false;
     std::thread decodeThread, keepaliveThread;
     CaptureCompressedDecoder decoder;
@@ -274,6 +275,13 @@ void XboxSessionSource::run(XboxConnectDesc desc) {
 
         setState(XboxStats::State::Connecting, L"正在建立连接…");
         xbox::WebRtcCallbacks callbacks;
+        callbacks.videoDiscontinuity = [this] {
+            auto& q = *p_;
+            std::lock_guard lock(q.queueMutex);
+            q.dropped += q.queue.size();
+            q.queue.clear();
+            q.videoDiscontinuityPending = true;
+        };
         callbacks.video = [this](std::vector<uint8_t>&& unit, uint32_t rtp, int64_t arrival) {
             auto& q = *p_;
             ++q.units;
@@ -281,7 +289,9 @@ void XboxSessionSource::run(XboxConnectDesc desc) {
             // Latency first: keep only a short backlog; a decoder that falls behind drops the oldest.
             const auto lost = xbox::trimVideoInputs(q.queue, 8);
             q.dropped += lost;
-            q.queue.push_back({std::move(unit), rtp, arrival, lost>0&&q.queue.empty()});
+            const bool discontinuity = q.videoDiscontinuityPending || (lost > 0 && q.queue.empty());
+            q.videoDiscontinuityPending = false;
+            q.queue.push_back({std::move(unit), rtp, arrival, discontinuity});
             q.queueCv.notify_one();
         };
         callbacks.audio = [this](const uint8_t* data, size_t size, uint32_t rtp) {

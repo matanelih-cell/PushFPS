@@ -12,6 +12,8 @@ add_library(veyra_xbox_protocol STATIC
   "${VEYRA_ROOT}/src/xbox/Https.cpp"
   "${VEYRA_ROOT}/src/xbox/Account.cpp"
   "${VEYRA_ROOT}/src/xbox/StreamApi.cpp"
+  "${VEYRA_ROOT}/src/xbox/rx/Receiver.cpp"
+  "${VEYRA_ROOT}/src/xbox/rx/ReceiverTrack.cpp"
   "${VEYRA_ROOT}/src/xbox/WebRtcSession.cpp")
 target_compile_features(veyra_xbox_protocol PUBLIC cxx_std_20)
 set_target_properties(veyra_xbox_protocol PROPERTIES CXX_EXTENSIONS OFF)
@@ -27,3 +29,9 @@ target_compile_features(veyra_xbox_tests PRIVATE cxx_std_20)
 target_compile_definitions(veyra_xbox_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_link_libraries(veyra_xbox_tests PRIVATE veyra_xbox_protocol)
 veyra_apply_warnings(veyra_xbox_tests)
+
+add_executable(pushfps_xbox_receiver_tests "${VEYRA_ROOT}/tests/xbox/rx/ReceiverTests.cpp")
+target_compile_features(pushfps_xbox_receiver_tests PRIVATE cxx_std_20)
+target_compile_definitions(pushfps_xbox_receiver_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(pushfps_xbox_receiver_tests PRIVATE veyra_xbox_protocol)
+veyra_apply_warnings(pushfps_xbox_receiver_tests)
