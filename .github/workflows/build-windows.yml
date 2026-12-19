@@ -123,7 +123,7 @@ jobs:
         working-directory: D:\deps
         shell: bash
         run: |
-          set -e
+          set -e; unzip() { mkdir -p "$4" && /c/Windows/System32/tar.exe -xf "$2" -C "$4"; }
           git clone -q --depth 1 --branch "$NVCODEC_TAG" https://github.com/FFmpeg/nv-codec-headers.git nv-codec-headers
           curl -sSfL "$CUDART_ZIP" -o cudart.zip && unzip -q cudart.zip -d cudart && mv cudart/*/ cudart-root
           test -f cudart-root/include/cuda.h
