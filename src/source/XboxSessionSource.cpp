@@ -530,7 +530,7 @@ void XboxSessionSource::decodeLoop() {
                 metas.clear();
                 const std::string error = p.decoder.lastError();
                 const bool wasHardware = p.decoder.hardwareActive();
-                const auto action = recovery.failed(wasHardware);
+                const auto action = recovery.failed(wasHardware, error == "damaged compressed stream frame");
                 const char* name = action == xbox::VideoDecodeRecoveryAction::ResetHistory ? "reset-history" :
                     action == xbox::VideoDecodeRecoveryAction::ReopenHardware ? "reopen-hardware" :
                     action == xbox::VideoDecodeRecoveryAction::UseSoftware ? "use-software" : "stop";

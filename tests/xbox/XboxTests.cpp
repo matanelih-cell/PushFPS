@@ -584,6 +584,26 @@ int main(int argc, char** argv) {
               recovery.failed(false)==VideoDecodeRecoveryAction::ResetHistory&&
               recovery.failed(false)==VideoDecodeRecoveryAction::Stop,
               "persistent failure after software fallback ends explicitly");
+        {
+            using Clock = VideoDecodeRecovery::Clock;
+            using A = VideoDecodeRecoveryAction;
+            using namespace std::chrono_literals;
+            VideoDecodeRecovery burst;
+            const auto t = Clock::time_point{};
+            check(burst.failed(false, true, t)==A::ResetHistory &&
+                  burst.failed(false, true, t+113ms)==A::ResetHistory &&
+                  burst.failed(false, true, t+150ms)==A::ResetHistory,
+                  "software corruption burst gets time to request another IDR");
+            check(burst.failed(false, true, t+2s)==A::Stop,
+                  "persistent software corruption remains bounded");
+            burst.picture();
+            check(burst.failed(false, true, t+3s)==A::ResetHistory,
+                  "a good frame resets the software corruption budget");
+            VideoDecodeRecovery capped;
+            for (int i=0;i<119;++i)
+                check(capped.failed(false,true,t)==A::ResetHistory,"bounded burst retry");
+            check(capped.failed(false,true,t)==A::Stop,"burst count cap");
+        }
         struct Unit { unsigned id; bool inputLoss=false; };
         std::deque<Unit> queue;
         for(unsigned i=0;i<8;++i)queue.push_back({i});
