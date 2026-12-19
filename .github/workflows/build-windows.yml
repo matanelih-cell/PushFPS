@@ -125,13 +125,13 @@ jobs:
         run: |
           set -e
           git clone -q --depth 1 --branch "$NVCODEC_TAG" https://github.com/FFmpeg/nv-codec-headers.git nv-codec-headers
-          curl -sSfL "$CUDART_ZIP" -o cudart.zip && unzip -q cudart.zip -d cudart && mv cudart/*/ cudart-root
+          curl -sSfL "$CUDART_ZIP" -o cudart.zip && mkdir -p cudart && /c/Windows/System32/tar.exe -xf cudart.zip -C cudart && mv cudart/*/ cudart-root
           test -f cudart-root/include/cuda.h
-          gh release download "$XESS_TAG" -R intel/xess -p '*.zip' -O xess.zip && unzip -q xess.zip -d xess
+          gh release download "$XESS_TAG" -R intel/xess -p '*.zip' -O xess.zip && mkdir -p xess && /c/Windows/System32/tar.exe -xf xess.zip -C xess
           find xess -name xefg_swapchain_d3d12.h | head -1
           GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 --branch "$FFX2_TAG" --filter=blob:none --sparse https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK.git ffx2
           git -C ffx2 sparse-checkout set Kits/FidelityFX/api/include Kits/FidelityFX/framegeneration/include Kits/FidelityFX/upscalers/include
-          gh release download "$FFX1_TAG" -R GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -p '*.zip' -O ffx1.zip && unzip -q ffx1.zip -d ffx1
+          gh release download "$FFX1_TAG" -R GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -p '*.zip' -O ffx1.zip && mkdir -p ffx1 && /c/Windows/System32/tar.exe -xf ffx1.zip -C ffx1
           # AMD AMF SDK public headers (MIT), for AMD FRC frame generation (Veyra 2.1.9). Only the headers:
           # the AMF runtime (amfrt64.dll) comes with the user's AMD driver and is never shipped.
           git init -q amf && git -C amf remote add origin https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git
